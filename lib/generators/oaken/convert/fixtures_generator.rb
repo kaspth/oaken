@@ -81,13 +81,13 @@ class Oaken::Convert::FixturesGenerator < Rails::Generators::Base
     end.tap(&:compact_blank!)
   end
 
-  def prepend_prepare_to_seeds
+  def prepend_seed_to_seeds
     namespaces = @fixtures.keys.filter_map { _1.classify if _1.include?("/") }.uniq.sort
 
-    code  = +"Oaken.prepare do\n"
-    code << "  register #{namespaces.join(", ")}\n\n" if namespaces.any?
-    code << "  seed :#{@root_model.plural}, :data\n"
-    code << "end\n"
+    code  = +""
+    namespaces.each { code << "Oaken.register #{_1}\n" }
+    code << "\n" if namespaces.any?
+    code << "Oaken.seed :#{@root_model.plural}, :data\n"
 
     inject_into_file "db/seeds.rb", code, before: /\A/
   end

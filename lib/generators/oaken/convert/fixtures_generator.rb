@@ -47,13 +47,13 @@ class Oaken::Convert::Fixture
     def recursive_convert(input, key: nil)
       case input
       when Hash  then "{ #{convert_hash(input)} }"
-      when Array then input.map { recursive_convert _1 }.join(", ")
-      when Integer then input
+      when Array then "[#{input.map { recursive_convert _1 }.join(", ")}]"
+      when Numeric, true, false, nil then input.inspect
       else
         if key && key == @referenced&.first
           @referenced.last == :plural ? "[#{input}]" : input
         else
-          "\"#{input}\""
+          input.to_s.inspect
         end
       end
     end
